@@ -38,17 +38,20 @@ const WORKS = [
     meta: "Schetsboek",
     alt: "Kat in een rode loopmachine, inkt en waterverf in een schetsboek.",
   },
+  {
+    src: "/assets/werk-05.jpg",
+    n: "05",
+    title: "Potlood",
+    meta: "Schetsboek",
+    alt: "Potloodtekening van een organisch wezen op papier, met een pen in beeld.",
+  },
 ] as const;
 
 function WorkFrame({ src, n, title, meta, alt }: (typeof WORKS)[number]) {
   return (
     <figure className="work">
       <div className="slot slot-sq">
-        <span className="gold-tick tl" aria-hidden="true" />
-        <span className="gold-tick tr" aria-hidden="true" />
-        <span className="gold-tick bl" aria-hidden="true" />
-        <span className="gold-tick br" aria-hidden="true" />
-        <img src={src} alt={alt} width={1080} height={1080} />
+        <img src={src} alt={alt} width={1080} height={1080} decoding="async" loading="lazy" />
       </div>
       <figcaption>
         <span>
@@ -88,7 +91,8 @@ function mountGfm(embed: HTMLDivElement) {
   const iframe = document.createElement("iframe");
   iframe.className = "gfm-embed-iframe";
   iframe.width = "100%";
-  iframe.height = "500";
+  iframe.height = "640";
+  iframe.loading = "lazy";
   iframe.title = "GoFundMe: Geef Thomas wat ademruimte";
   iframe.setAttribute("frameborder", "0");
   iframe.setAttribute("scrolling", "no");
@@ -108,20 +112,12 @@ function GoFundMe() {
       if (!data || data.type !== "gfm-embed-widget-resize" || data.offsetHeight == null) return;
       const frame = embed.querySelector("iframe");
       if (frame && frame.contentWindow === event.source) {
-        frame.height = String(data.offsetHeight);
+        const next = Math.ceil(data.offsetHeight);
+        const current = Number(frame.getAttribute("height")) || 0;
+        if (next > current) frame.height = String(next);
       }
     };
     window.addEventListener("message", onMessage);
-
-    if (!document.querySelector("script[data-gfm]")) {
-      const script = document.createElement("script");
-      script.src = "https://www.gofundme.com/static/js/embed.js";
-      script.defer = true;
-      script.dataset.gfm = "true";
-      document.body.appendChild(script);
-    }
-
-    // Their script only scans on DOMContentLoaded, which has already fired.
     mountGfm(embed);
     return () => window.removeEventListener("message", onMessage);
   }, []);
@@ -134,47 +130,19 @@ function GoFundMe() {
 }
 
 export function HomePage() {
-  const stage = useRef<HTMLDivElement>(null);
   const [installOpen, setInstallOpen] = useState(false);
-
-  useEffect(() => {
-    const root = stage.current;
-    if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const inner = root.querySelector<HTMLElement>(".stage-inner");
-    if (!inner) return;
-
-    const move = (event: PointerEvent) => {
-      const rect = root.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      inner.style.setProperty("--rx", (px * 7).toFixed(2));
-      inner.style.setProperty("--ry", (py * 6).toFixed(2));
-    };
-    const leave = () => {
-      inner.style.setProperty("--rx", "0");
-      inner.style.setProperty("--ry", "0");
-    };
-    root.addEventListener("pointermove", move);
-    root.addEventListener("pointerleave", leave);
-    return () => {
-      root.removeEventListener("pointermove", move);
-      root.removeEventListener("pointerleave", leave);
-    };
-  }, []);
 
   return (
     <>
       <Header />
-      <main id="top">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div>
-              <p className="eyebrow reveal">Rotterdam · Tekeningen & bladgoud</p>
-              <h1 className="display reveal d2">
-                Terug bij de kunst. <em>Ruimte om opnieuw te beginnen.</em>
-              </h1>
-              <p className="lede reveal d3">
+      <main id="top" className="page">
+        <section className="atelier">
+          <div className="wrap atelier-grid">
+            <div className="atelier-copy">
+              <p className="eyebrow">Rotterdam · Tekeningen en bladgoud</p>
+              <h1>Thomas Dekker</h1>
+              <p className="atelier-line">Terug bij de kunst. Ruimte om opnieuw te beginnen.</p>
+              <p className="lede">
                 Thomas is PostNL-bezorger en getalenteerd tekenaar uit Rotterdam. Na vier jaar stilstand vond hij zijn vuur voor kunst weer terug. Met jouw steun en aandacht krijgt hij wat ademruimte om weer te maken waar hij voor leeft.
               </p>
               <div className="actions">
@@ -189,56 +157,19 @@ export function HomePage() {
                 </a>
               </div>
             </div>
-            <div className="stage" ref={stage}>
-              <div className="stage-inner">
-                <div className="orbit" aria-hidden="true">
-                  <i />
-                </div>
-                <figure className="plate">
-                  <span className="gold-tick tl" aria-hidden="true" />
-                  <span className="gold-tick tr" aria-hidden="true" />
-                  <span className="gold-tick bl" aria-hidden="true" />
-                  <span className="gold-tick br" aria-hidden="true" />
-                  <img
-                    src="/assets/thomas-portrait.jpg"
-                    alt="Thomas Dekker kijkt omhoog, armen gekruist, met een lichte ring achter zijn hoofd."
-                    width={1024}
-                    height={1024}
-                    fetchPriority="high"
-                  />
-                  <figcaption>
-                    <span>Thomas Dekker</span>
-                    <span>@thomasvsthedemiurge</span>
-                  </figcaption>
-                </figure>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="dims" aria-label="Drie dimensies">
-          <div className="wrap dims-grid">
-            <article className="dim">
-              <div className="dim-index">3D</div>
-              <h2>Ruimte</h2>
-              <p>
-                Het portret kantelt zacht mee met je blik. Een gouden ring draait om de lijst, zoals het bladgoud in zijn tekeningen licht vangt.
-              </p>
-            </article>
-            <article className="dim">
-              <div className="dim-index">4D</div>
-              <h2>Tijd</h2>
-              <p>
-                Tien jaar droom, vier jaar stilte, en deze week een eerste lijn terug op papier. De tijdlijn hieronder is die vierde dimensie.
-              </p>
-            </article>
-            <article className="dim">
-              <div className="dim-index">5D</div>
-              <h2>Aanwezigheid</h2>
-              <p>
-                Beweeg je muis en er blijft een kort spoor van bladgoud achter. Jij die kijkt, deelt of geeft, maakt het werk af.
-              </p>
-            </article>
+            <figure className="atelier-piece">
+              <img
+                src="/assets/werk-01.jpg"
+                alt="Schedel van een triceratops met een kroon van echt bladgoud, op tan papier."
+                width={1080}
+                height={1080}
+                fetchPriority="high"
+              />
+              <figcaption>
+                <span>01 Triceratops</span>
+                <span>Bladgoud</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -408,25 +339,29 @@ export function HomePage() {
         </section>
 
         <section className="section support" id="steun">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">GoFundMe</p>
-              <h2>Geef Thomas een beetje ademruimte</h2>
-              <p>
-                Geen grootse plannen of ingewikkelde doelen. Gewoon een mooi gebaar zodat Thomas boodschappen kan doen, iets leuks kan ondernemen, een fijne kerst heeft en met meer rust het nieuwe jaar in kan om weer te tekenen. Iedere bijdrage, hoe klein ook, is welkom. Kun je niets missen? Dan helpt het delen van deze pagina ook enorm.
-              </p>
+          <div className="wrap support-layout">
+            <div>
+              <div className="section-head">
+                <p className="kicker">GoFundMe</p>
+                <h2>Geef Thomas een beetje ademruimte</h2>
+                <p>
+                  Geen grootse plannen of ingewikkelde doelen. Gewoon een mooi gebaar zodat Thomas boodschappen kan doen, iets leuks kan ondernemen, een fijne kerst heeft en met meer rust het nieuwe jaar in kan om weer te tekenen. Iedere bijdrage, hoe klein ook, is welkom. Kun je niets missen? Dan helpt het delen van deze pagina ook enorm.
+                </p>
+              </div>
+              <div className="support-actions">
+                <a className="btn btn-ink" href={GOFUNDME_URL} target="_blank" rel="noopener noreferrer">
+                  Direct doneren op GoFundMe
+                </a>
+                <button className="btn btn-line" type="button" onClick={() => void sharePage()}>
+                  Deel deze actie
+                </button>
+                <button className="btn btn-line" type="button" onClick={() => setInstallOpen(true)}>
+                  Installeer de pagina
+                </button>
+              </div>
             </div>
-            <GoFundMe />
-            <div className="support-actions">
-              <a className="btn btn-ink" href={GOFUNDME_URL} target="_blank" rel="noopener noreferrer">
-                Direct doneren op GoFundMe
-              </a>
-              <button className="btn btn-line" type="button" onClick={() => void sharePage()}>
-                Deel deze actie
-              </button>
-              <button className="btn btn-line" type="button" onClick={() => setInstallOpen(true)}>
-                Installeer de pagina
-              </button>
+            <div className="gfm-stage">
+              <GoFundMe />
             </div>
           </div>
         </section>

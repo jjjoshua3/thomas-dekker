@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { DimensionField, PresenceTrace } from "@/components/site/dimension";
+import { PresenceTrace } from "@/components/site/dimension";
 import { ServiceWorker, Toast } from "@/components/site/chrome";
 import appCss from "../styles.css?url";
 
@@ -45,8 +45,6 @@ export const Route = createRootRoute({
       <body>
         <PreviewHostBridge />
         <AuthProvider>
-          <DimensionField />
-          <div className="grain" aria-hidden="true" />
           <PresenceTrace />
           <a className="skip" href="#top">
             Naar de inhoud
