@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   ETSY_URL,
@@ -129,6 +129,40 @@ function GoFundMe() {
   );
 }
 
+function Salon({
+  id,
+  kicker,
+  title,
+  start = 0,
+  children,
+}: {
+  id?: string;
+  kicker: string;
+  title: string;
+  start?: number;
+  children?: ReactNode;
+}) {
+  const hang = Array.from({ length: 4 }, (_, index) => WORKS[(start + index) % WORKS.length]);
+  return (
+    <section className="salon" id={id}>
+      <div className="salon-hang" aria-hidden="true">
+        {hang.map((work, index) => (
+          <img key={`${id ?? kicker}-${index}`} src={work.src} alt="" width={480} height={480} />
+        ))}
+      </div>
+      <div className="salon-mast">
+        <p>{kicker}</p>
+        <h2>{title}</h2>
+      </div>
+      {children ? (
+        <div className="salon-body">
+          <div className="wrap">{children}</div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function HomePage() {
   const [installOpen, setInstallOpen] = useState(false);
 
@@ -136,12 +170,23 @@ export function HomePage() {
     <>
       <Header />
       <main id="top" className="page">
-        <section className="atelier">
-          <div className="wrap atelier-grid">
-            <div className="atelier-copy">
-              <p className="eyebrow">Rotterdam · Tekeningen en bladgoud</p>
-              <h1>Thomas Dekker</h1>
-              <p className="atelier-line">Terug bij de kunst. Ruimte om opnieuw te beginnen.</p>
+        <section className="home" aria-label="Homepage">
+          <div className="home-hang" aria-hidden="true">
+            {[...WORKS, ...WORKS].slice(0, 8).map((work, index) => (
+              <img key={`${work.src}-${index}`} src={work.src} alt="" width={640} height={640} />
+            ))}
+          </div>
+          <div className="home-mast">
+            <p>Rotterdam</p>
+            <h1>Thomas Dekker</h1>
+            <p className="home-sub">Tekeningen en bladgoud</p>
+          </div>
+        </section>
+
+        <section className="home-enter">
+          <div className="wrap home-enter-grid">
+            <p className="atelier-line">Terug bij de kunst. Ruimte om opnieuw te beginnen.</p>
+            <div>
               <p className="lede">
                 Thomas is PostNL-bezorger en getalenteerd tekenaar uit Rotterdam. Na vier jaar stilstand vond hij zijn vuur voor kunst weer terug. Met jouw steun en aandacht krijgt hij wat ademruimte om weer te maken waar hij voor leeft.
               </p>
@@ -157,31 +202,13 @@ export function HomePage() {
                 </a>
               </div>
             </div>
-            <figure className="atelier-piece">
-              <img
-                src="/assets/werk-01.jpg"
-                alt="Schedel van een triceratops met een kroon van echt bladgoud, op tan papier."
-                width={1080}
-                height={1080}
-                fetchPriority="high"
-              />
-              <figcaption>
-                <span>01 Triceratops</span>
-                <span>Bladgoud</span>
-              </figcaption>
-            </figure>
           </div>
         </section>
 
-        <section className="section" id="verhaal">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">Het verhaal</p>
-              <h2>Een eerlijk spoor, geen medelijden.</h2>
-              <p>
-                Thomas vertelt het nuchter. Van de academie naar de bezorgroute, van stilstand naar een eerste nieuwe lijn.
-              </p>
-            </div>
+        <Salon id="verhaal" kicker="Het verhaal" title="Een eerlijk spoor, geen medelijden." start={1}>
+            <p className="lede">
+              Thomas vertelt het nuchter. Van de academie naar de bezorgroute, van stilstand naar een eerste nieuwe lijn.
+            </p>
             <ol className="timeline">
               <li>
                 <div className="spine">
@@ -251,15 +278,9 @@ export function HomePage() {
                 <footer>Thomas Dekker</footer>
               </blockquote>
             </figure>
-          </div>
-        </section>
+        </Salon>
 
-        <section className="section" id="video">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">De ontmoeting</p>
-              <h2>Iemand die even echt luisterde.</h2>
-            </div>
+        <Salon id="video" kicker="De ontmoeting" title="Iemand die even echt luisterde." start={3}>
             <div className="video-card">
               <MeetingFilm />
               <div className="video-copy">
@@ -275,28 +296,34 @@ export function HomePage() {
                 <p className="fine">Video door Joshua Alagbe (@joshua_alagbe). Het filmpje opent op TikTok.</p>
               </div>
             </div>
-          </div>
-        </section>
+        </Salon>
 
-        <section className="section" id="werk">
-          <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">Het werk</p>
-              <h2>Potlood, papier en bladgoud.</h2>
-              <p>
+        <section className="salon" id="werk">
+          <div className="salon-hang" aria-hidden="true">
+            {WORKS.slice(0, 4).map((work) => (
+              <img key={work.src} src={work.src} alt="" width={480} height={480} />
+            ))}
+          </div>
+          <div className="salon-mast">
+            <p>Het werk</p>
+            <h2>Potlood, papier en bladgoud.</h2>
+          </div>
+          <div className="salon-body">
+            <div className="wrap">
+              <p className="lede">
                 Dit zijn tekeningen van Thomas, recht van zijn{" "}
                 <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
                   Instagram
                 </a>
-                {". "}
-                Potlood, inkt, marker en bladgoud op papier. Nieuw werk deelt hij daar.
+                . Potlood, inkt, marker en bladgoud op papier. Nieuw werk deelt hij daar.
               </p>
             </div>
-            <div className="works">
+            <div className="works works-hang">
               {WORKS.map((work) => (
                 <WorkFrame key={work.src} {...work} />
               ))}
             </div>
+            <div className="wrap">
             <aside className="ig">
               <img
                 className="ig-photo"
@@ -336,14 +363,13 @@ export function HomePage() {
               </p>
             </div>
           </div>
+          </div>
         </section>
 
-        <section className="section support" id="steun">
-          <div className="wrap support-layout">
+        <Salon id="steun" kicker="GoFundMe" title="Geef Thomas een beetje ademruimte" start={2}>
+            <div className="support-layout">
             <div>
               <div className="section-head">
-                <p className="kicker">GoFundMe</p>
-                <h2>Geef Thomas een beetje ademruimte</h2>
                 <p>
                   Geen grootse plannen of ingewikkelde doelen. Gewoon een mooi gebaar zodat Thomas boodschappen kan doen, iets leuks kan ondernemen, een fijne kerst heeft en met meer rust het nieuwe jaar in kan om weer te tekenen. Iedere bijdrage, hoe klein ook, is welkom. Kun je niets missen? Dan helpt het delen van deze pagina ook enorm.
                 </p>
@@ -363,16 +389,10 @@ export function HomePage() {
             <div className="gfm-stage">
               <GoFundMe />
             </div>
-          </div>
-        </section>
+            </div>
+        </Salon>
 
-        <section className="section">
-          <div className="wrap">
-            <p className="closing">
-              Een klein cadeautje en even luisteren. Meer is het soms niet. Laten we er samen iets moois van maken.
-            </p>
-          </div>
-        </section>
+        <Salon kicker="Samen" title="Een klein cadeautje en even luisteren." start={4} />
       </main>
       <Footer />
       <InstallSheet open={installOpen} onClose={() => setInstallOpen(false)} />
