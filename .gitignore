@@ -1,0 +1,12 @@
+node_modules
+.output
+.nitro
+.netlify
+dist
+.vercel
+screenshots
+artifacts
+*.log
+.DS_Store
+.grok/*
+!.grok/app-env.json
