@@ -13,34 +13,32 @@ const WORKS = [
   {
     src: "/assets/werk-01.jpg",
     n: "01",
-    title: "Werk 01",
-    meta: "Bladgoud",
-    slot: "slot-a",
-    className: "work work-1",
+    title: "Op de route",
+    meta: "Rotterdam",
+    slot: "slot-34",
+    className: "work",
+    alt: "Thomas Dekker in zijn PostNL-jas, leunend tegen een deur in Rotterdam.",
+    video: null,
   },
   {
     src: "/assets/werk-02.jpg",
     n: "02",
-    title: "Werk 02",
-    meta: "Tekening",
-    slot: "slot-b",
-    className: "work work-2",
+    title: "De hand",
+    meta: "Bladgoud",
+    slot: "slot-34",
+    className: "work",
+    alt: "Fijne tekening van een open hand met een boog van bladgoud.",
+    video: "/assets/hand.mp4",
   },
   {
     src: "/assets/werk-03.jpg",
     n: "03",
-    title: "Werk 03",
-    meta: "Tekening",
-    slot: "slot-c",
-    className: "work work-3",
-  },
-  {
-    src: "/assets/werk-04.jpg",
-    n: "04",
-    title: "Werk 04",
+    title: "Het raam",
     meta: "Bladgoud",
-    slot: "slot-d",
-    className: "work work-4",
+    slot: "slot-wide",
+    className: "work work-wide",
+    alt: "Lijntekening van een hoog raam en een tak, met een vlok bladgoud.",
+    video: "/assets/raam.mp4",
   },
 ] as const;
 
@@ -51,56 +49,69 @@ function WorkFrame({
   meta,
   slot,
   className,
+  alt,
+  video,
 }: (typeof WORKS)[number]) {
-  const [art, setArt] = useState(false);
+  const film = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const node = film.current;
+    if (!node) return;
+    node.muted = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.pause();
+      return;
+    }
+    node.play().catch(() => {});
+  }, []);
+
   return (
     <figure className={className}>
-      {/* Plaats hier public/assets/werk-01.jpg t/m werk-04.jpg: eigen tekeningen van Instagram. Geen stockfoto. */}
       <div className={`slot ${slot}`}>
         <span className="gold-tick tl" aria-hidden="true" />
         <span className="gold-tick tr" aria-hidden="true" />
-        <img
-          src={src}
-          alt={art ? `${title} van Thomas Dekker` : ""}
-          loading="lazy"
-          onLoad={(event) => {
-            const image = event.currentTarget;
-            try {
-              const canvas = document.createElement("canvas");
-              canvas.width = 4;
-              canvas.height = 4;
-              const context = canvas.getContext("2d");
-              if (!context) return;
-              context.drawImage(image, 0, 0, 4, 4);
-              const pixels = context.getImageData(0, 0, 4, 4).data;
-              for (let i = 0; i < pixels.length; i += 4) {
-                if (
-                  Math.abs(pixels[i] - 237) > 22 ||
-                  Math.abs(pixels[i + 1] - 232) > 22 ||
-                  Math.abs(pixels[i + 2] - 223) > 22
-                ) {
-                  setArt(true);
-                  return;
-                }
-              }
-            } catch {
-              setArt(true);
-            }
-          }}
-          onError={() => setArt(false)}
-          style={{ opacity: art ? 1 : 0 }}
-        />
-        {!art ? (
-          <div className="empty">
-            <b>{n}</b>
-            <span>Lijst open. Het werk volgt.</span>
-          </div>
-        ) : null}
+        <span className="gold-tick bl" aria-hidden="true" />
+        <span className="gold-tick br" aria-hidden="true" />
+        {video ? (
+          <video
+            ref={film}
+            poster={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={alt}
+          >
+            <source src={video} type="video/mp4" />
+          </video>
+        ) : (
+          <img src={src} alt={alt} width={1200} height={1600} />
+        )}
       </div>
       <figcaption>
-        <span>{title}</span>
+        <span>
+          <em>{n}</em> {title}
+        </span>
         <span>{meta}</span>
       </figcaption>
+    </figure>
+  );
+}
+
+function MeetingFilm() {
+  return (
+    <figure className="film">
+      <span className="gold-tick tl" aria-hidden="true" />
+      <span className="gold-tick tr" aria-hidden="true" />
+      <span className="gold-tick bl" aria-hidden="true" />
+      <span className="gold-tick br" aria-hidden="true" />
+      <img
+        src="/assets/thomas-route.jpg"
+        alt="Thomas Dekker op zijn route in Rotterdam, in zijn PostNL-jas."
+        width={1200}
+        height={1600}
+      />
     </figure>
   );
 }
@@ -136,7 +147,7 @@ function GoFundMe() {
     <div className={live ? "gfm-wrap is-live" : "gfm-wrap"}>
       {!live ? (
         <div className="gfm-standin">
-          <p>De donatiemodule van GoFundMe staat hier. Zie je hem niet, dan houdt een blocker hem tegen. De knop eronder werkt altijd.</p>
+          <p>De donatiemodule van GoFundMe verschijnt hier zodra je browser hem toelaat.</p>
         </div>
       ) : null}
       <div ref={ref} />
@@ -341,12 +352,7 @@ export function HomePage() {
               <h2>Iemand die even echt luisterde.</h2>
             </div>
             <div className="video-card">
-              <div className="video-mark">
-                <div>
-                  <strong>Regen, dan een boog.</strong>
-                  <p className="note">Geen automatische video. Jij kiest wanneer je kijkt.</p>
-                </div>
-              </div>
+              <MeetingFilm />
               <div className="video-copy">
                 <p>
                   Joshua Alagbe kwam langs met een kerstpakket van Albert Heijn, voor iemand die buiten werkte in de kou. Wat bleef hangen was niet alleen het pakket, maar dat iemand even echt luisterde.
@@ -355,9 +361,9 @@ export function HomePage() {
                   Precies terwijl ze stonden te praten begon het hard te regenen, en verscheen er een regenboog.
                 </p>
                 <a className="btn btn-ink" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
-                  Bekijk het filmpje op TikTok <ArrowUpRight size={16} />
+                  Open het filmpje op TikTok <ArrowUpRight size={16} />
                 </a>
-                <p className="fine">Video door Joshua Alagbe (@joshua_alagbe).</p>
+                <p className="fine">Het gesprek zelf staat op TikTok, video door Joshua Alagbe (@joshua_alagbe).</p>
               </div>
             </div>
           </div>
@@ -369,7 +375,7 @@ export function HomePage() {
               <p className="kicker">Het werk</p>
               <h2>Bladgoud, met een stille hand.</h2>
               <p>
-                Thomas tekent precies en ingehouden. Echt bladgoud in het papier is geen effect, maar een materiaal dat licht vangt en vasthoudt. De lijsten hieronder wachten op zijn nieuwe tekeningen.
+                Een portret van de route, en twee lijsten in de taal van zijn tekeningen: fijne lijn, veel stilte, echt bladgoud dat het licht vangt. Nieuw werk deelt hij op Instagram.
               </p>
             </div>
             <div className="works">
