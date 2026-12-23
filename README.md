@@ -12,5 +12,5 @@ Publish directory: `dist`
 ## Zelf invullen
 
 - Etsy-shop: `src/lib/links.ts`, vervang `JOUW_ETSY_SHOP`.
-- Foto's: `public/assets/thomas-portrait.jpg` en `public/assets/thomas-route.jpg` / `werk-01.jpg`.
-- De hand en het raam bewegen vanzelf: `public/assets/hand.mp4` en `public/assets/raam.mp4`, met stilstaande posters `werk-02.jpg` en `werk-03.jpg`.
+- Foto: `public/assets/thomas-portrait.jpg`.
+- Tekeningen van zijn Instagram: `public/assets/werk-01.jpg` tot en met `werk-04.jpg`.

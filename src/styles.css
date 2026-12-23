@@ -585,6 +585,11 @@ html.motion .orbit i {
   margin: 0.2rem 0 0;
 }
 
+.section-head a {
+  color: var(--ink);
+  text-underline-offset: 0.18em;
+}
+
 .section-head p,
 .video-copy p {
   margin: 0;
@@ -592,7 +597,7 @@ html.motion .orbit i {
 }
 
 .video-copy p + p {
-  margin-top: 0.8rem;
+  margin-top: 0;
 }
 
 .timeline {
@@ -705,20 +710,41 @@ html.motion .orbit i {
 
 .video-card {
   display: grid;
-  gap: 1.5rem;
-  align-items: center;
-  justify-items: center;
+  border: 1px solid var(--line);
+  background: var(--sand);
+  overflow: hidden;
+  box-shadow: 0 22px 48px var(--shade);
 }
 
 .film {
   position: relative;
-  width: min(100%, 320px);
+  width: 100%;
   margin: 0;
-  aspect-ratio: 3 / 4;
-  background: var(--sand);
-  border: 1px solid var(--line);
+  aspect-ratio: 1;
+  background: #c9bba6;
   overflow: hidden;
-  box-shadow: 0 24px 50px var(--shade);
+}
+
+.video-copy {
+  display: grid;
+  gap: 0.9rem;
+  align-content: center;
+  padding: 1.35rem 1.25rem 1.45rem;
+  border-top: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.video-copy .story {
+  font-family: var(--font-serif);
+  font-size: clamp(1.28rem, 2.5vw, 1.7rem);
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.video-copy .fine {
+  margin: 0;
 }
 
 .video-mark {
@@ -748,8 +774,8 @@ html.motion .orbit i {
 
 .works {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.35rem 0.8rem;
+  grid-template-columns: 1fr;
+  gap: 1.6rem;
   align-items: start;
 }
 
@@ -769,7 +795,6 @@ html.motion .orbit i {
 }
 
 .slot img,
-.slot video,
 .film img {
   width: 100%;
   height: 100%;
@@ -780,8 +805,19 @@ html.motion .orbit i {
   inset: 0;
 }
 
-.slot-34 { aspect-ratio: 3 / 4; }
-.slot-wide { aspect-ratio: 3 / 2; }
+.film img {
+  object-position: center 28%;
+}
+
+.slot-sq {
+  aspect-ratio: 1;
+}
+
+.work figcaption em {
+  font-style: normal;
+  color: var(--gold-ink);
+  margin-right: 0.45rem;
+}
 
 .empty {
   height: 100%;
@@ -814,11 +850,10 @@ html.motion .orbit i {
   flex-wrap: wrap;
 }
 
-.work figcaption em {
+.work figcaption span:first-child {
   font-family: var(--font-serif);
-  font-style: normal;
-  color: var(--gold-ink);
-  margin-right: 0.45rem;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
 }
 
 .work figcaption span:last-child {
@@ -867,28 +902,20 @@ html.motion .orbit i {
 }
 
 .gfm-wrap {
-  min-height: 0;
-  margin: 1.5rem 0;
-}
-
-.gfm-wrap.is-live {
-  min-height: 520px;
   display: flex;
   justify-content: center;
-}
-
-.gfm-standin {
-  padding: 0 0 0.25rem;
-  max-width: 36rem;
-}
-
-.gfm-standin p {
-  margin: 0;
-  color: var(--muted);
+  margin: 1.5rem 0 0;
 }
 
 .gfm-embed {
   width: min(100%, 500px);
+}
+
+.gfm-embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--paper);
 }
 
 .support-actions,
@@ -1046,18 +1073,27 @@ html.motion .d3 { animation-delay: 180ms; }
     padding-left: 1.4rem;
   }
   .works {
+    grid-template-columns: 1fr 1fr;
     gap: 2rem 1.25rem;
   }
   .ig {
     grid-template-columns: auto 1fr auto;
   }
   .video-card {
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
     justify-items: stretch;
-    gap: 3rem;
-    align-items: center;
+    align-items: stretch;
   }
-  .film { margin: 0; }
+  .film {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 420px;
+  }
+  .video-copy {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding: 2rem 2.1rem;
+  }
   .sheet-back { place-items: center; }
 }
 

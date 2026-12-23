@@ -13,81 +13,42 @@ const WORKS = [
   {
     src: "/assets/werk-01.jpg",
     n: "01",
-    title: "Op de route",
-    meta: "Rotterdam",
-    slot: "slot-34",
-    className: "work",
-    alt: "Thomas Dekker in zijn PostNL-jas, leunend tegen een deur in Rotterdam.",
-    video: null,
+    title: "Triceratops",
+    meta: "Bladgoud",
+    alt: "Schedel van een triceratops met een kroon van echt bladgoud, op tan papier.",
   },
   {
     src: "/assets/werk-02.jpg",
     n: "02",
-    title: "De hand",
-    meta: "Bladgoud",
-    slot: "slot-34",
-    className: "work",
-    alt: "Fijne tekening van een open hand met een boog van bladgoud.",
-    video: "/assets/hand.mp4",
+    title: "In kleur",
+    meta: "Potlood en marker",
+    alt: "Gekleurde tekening van een organisch wezen, met stiften ernaast op tafel.",
   },
   {
     src: "/assets/werk-03.jpg",
     n: "03",
-    title: "Het raam",
-    meta: "Bladgoud",
-    slot: "slot-wide",
-    className: "work work-wide",
-    alt: "Lijntekening van een hoog raam en een tak, met een vlok bladgoud.",
-    video: "/assets/raam.mp4",
+    title: "Slaper",
+    meta: "Schetsboek",
+    alt: "Slapende figuur in het gras, getekend in een schetsboek, met een pen ernaast.",
+  },
+  {
+    src: "/assets/werk-04.jpg",
+    n: "04",
+    title: "Kat",
+    meta: "Schetsboek",
+    alt: "Kat in een rode loopmachine, inkt en waterverf in een schetsboek.",
   },
 ] as const;
 
-function WorkFrame({
-  src,
-  n,
-  title,
-  meta,
-  slot,
-  className,
-  alt,
-  video,
-}: (typeof WORKS)[number]) {
-  const film = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const node = film.current;
-    if (!node) return;
-    node.muted = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.pause();
-      return;
-    }
-    node.play().catch(() => {});
-  }, []);
-
+function WorkFrame({ src, n, title, meta, alt }: (typeof WORKS)[number]) {
   return (
-    <figure className={className}>
-      <div className={`slot ${slot}`}>
+    <figure className="work">
+      <div className="slot slot-sq">
         <span className="gold-tick tl" aria-hidden="true" />
         <span className="gold-tick tr" aria-hidden="true" />
         <span className="gold-tick bl" aria-hidden="true" />
         <span className="gold-tick br" aria-hidden="true" />
-        {video ? (
-          <video
-            ref={film}
-            poster={src}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={alt}
-          >
-            <source src={video} type="video/mp4" />
-          </video>
-        ) : (
-          <img src={src} alt={alt} width={1200} height={1600} />
-        )}
+        <img src={src} alt={alt} width={1080} height={1080} />
       </div>
       <figcaption>
         <span>
@@ -107,50 +68,67 @@ function MeetingFilm() {
       <span className="gold-tick bl" aria-hidden="true" />
       <span className="gold-tick br" aria-hidden="true" />
       <img
-        src="/assets/thomas-route.jpg"
-        alt="Thomas Dekker op zijn route in Rotterdam, in zijn PostNL-jas."
-        width={1200}
-        height={1600}
+        src="/assets/thomas-portrait.jpg"
+        alt="Thomas Dekker kijkt omhoog, armen gekruist, met een lichte ring achter zijn hoofd."
+        width={1024}
+        height={1024}
       />
     </figure>
   );
 }
 
+function mountGfm(embed: HTMLDivElement) {
+  if (embed.querySelector("iframe")) return;
+  const raw = embed.dataset.url;
+  if (!raw) return;
+  const parsed = new URL(raw);
+  parsed.searchParams.set("utm_content", window.location.hostname || "none");
+  parsed.searchParams.set("utm_medium", "referral");
+  parsed.searchParams.set("utm_source", "widget");
+  const iframe = document.createElement("iframe");
+  iframe.className = "gfm-embed-iframe";
+  iframe.width = "100%";
+  iframe.height = "500";
+  iframe.title = "GoFundMe: Geef Thomas wat ademruimte";
+  iframe.setAttribute("frameborder", "0");
+  iframe.setAttribute("scrolling", "no");
+  iframe.src = parsed.toString();
+  embed.appendChild(iframe);
+}
+
 function GoFundMe() {
   const ref = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    node.innerHTML = "";
-    const embed = document.createElement("div");
-    embed.className = "gfm-embed";
-    embed.dataset.url = GOFUNDME_WIDGET;
-    node.appendChild(embed);
+    const embed = ref.current;
+    if (!embed) return;
 
-    const existing = document.querySelector("script[data-gfm]");
-    if (existing) existing.remove();
-    const script = document.createElement("script");
-    script.src = "https://www.gofundme.com/static/js/embed.js";
-    script.defer = true;
-    script.dataset.gfm = "true";
-    document.body.appendChild(script);
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; offsetHeight?: number } | null;
+      if (!data || data.type !== "gfm-embed-widget-resize" || data.offsetHeight == null) return;
+      const frame = embed.querySelector("iframe");
+      if (frame && frame.contentWindow === event.source) {
+        frame.height = String(data.offsetHeight);
+      }
+    };
+    window.addEventListener("message", onMessage);
 
-    const timer = window.setInterval(() => {
-      if (node.querySelector("iframe")) setLive(true);
-    }, 500);
-    return () => window.clearInterval(timer);
+    if (!document.querySelector("script[data-gfm]")) {
+      const script = document.createElement("script");
+      script.src = "https://www.gofundme.com/static/js/embed.js";
+      script.defer = true;
+      script.dataset.gfm = "true";
+      document.body.appendChild(script);
+    }
+
+    // Their script only scans on DOMContentLoaded, which has already fired.
+    mountGfm(embed);
+    return () => window.removeEventListener("message", onMessage);
   }, []);
 
   return (
-    <div className={live ? "gfm-wrap is-live" : "gfm-wrap"}>
-      {!live ? (
-        <div className="gfm-standin">
-          <p>De donatiemodule van GoFundMe verschijnt hier zodra je browser hem toelaat.</p>
-        </div>
-      ) : null}
-      <div ref={ref} />
+    <div className="gfm-wrap">
+      <div ref={ref} className="gfm-embed" data-url={GOFUNDME_WIDGET} />
     </div>
   );
 }
@@ -354,7 +332,7 @@ export function HomePage() {
             <div className="video-card">
               <MeetingFilm />
               <div className="video-copy">
-                <p>
+                <p className="story">
                   Joshua Alagbe kwam langs met een kerstpakket van Albert Heijn, voor iemand die buiten werkte in de kou. Wat bleef hangen was niet alleen het pakket, maar dat iemand even echt luisterde.
                 </p>
                 <p>
@@ -363,7 +341,7 @@ export function HomePage() {
                 <a className="btn btn-ink" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
                   Open het filmpje op TikTok <ArrowUpRight size={16} />
                 </a>
-                <p className="fine">Het gesprek zelf staat op TikTok, video door Joshua Alagbe (@joshua_alagbe).</p>
+                <p className="fine">Video door Joshua Alagbe (@joshua_alagbe). Het filmpje opent op TikTok.</p>
               </div>
             </div>
           </div>
@@ -373,9 +351,14 @@ export function HomePage() {
           <div className="wrap">
             <div className="section-head">
               <p className="kicker">Het werk</p>
-              <h2>Bladgoud, met een stille hand.</h2>
+              <h2>Potlood, papier en bladgoud.</h2>
               <p>
-                Een portret van de route, en twee lijsten in de taal van zijn tekeningen: fijne lijn, veel stilte, echt bladgoud dat het licht vangt. Nieuw werk deelt hij op Instagram.
+                Dit zijn tekeningen van Thomas, recht van zijn{" "}
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  Instagram
+                </a>
+                {". "}
+                Potlood, inkt, marker en bladgoud op papier. Nieuw werk deelt hij daar.
               </p>
             </div>
             <div className="works">
